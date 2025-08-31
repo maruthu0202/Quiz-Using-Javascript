@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Platform - Blockchain Quiz</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    background-color: #f9f9f9;
+  }
+
+  /* Header */
+  header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header .logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+
+  nav a:hover {
+    opacity: 0.8;
+  }
+
+  
+  /* Quiz Container */
+  .quiz-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #222;
+  }
+
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .quiz-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .quiz-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+
+  .question-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    transition: box-shadow 0.3s;
+  }
+
+  .question-card:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  }
+
+  .question {
+    font-weight: 500;
+    margin-bottom: 15px;
+    color: #333;
+  }
+
+  .options button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px 15px;
+    border: 1px solid #007bff;
+    border-radius: 8px;
+    background: #fff;
+    color: #007bff;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .options button:hover {
+    background: #007bff;
+    color: #fff;
+  }
+
+  .options button.correct {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+    cursor: default;
+  }
+
+  .options button.incorrect {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: #fff;
+    cursor: default;
+  }
+
+  .score {
+    text-align: center;
+    font-size: 1.4rem;
+    margin-top: 25px;
+    color: #222;
+  }
+
+  /* Footer */
+  footer {
+    background-color: #007bff;
+    color: white;
+    text-align: center;
+    padding: 15px 20px;
+    margin-top: 50px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LearnPlatform</div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Quiz</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </nav>
+</header>
+
+
+<div class="quiz-container">
+  <h2>Blockchain Quiz</h2>
+  <div id="quiz" class="quiz-grid"></div>
+  <div class="score" id="score"></div>
+</div>
+
+<footer>
+  &copy; 2025 LearnPlatform. All rights reserved.
+</footer>
+
+<script>
+const quizData = [
+  { question: "1. What is blockchain?", options: ["A type of cryptocurrency", "A distributed ledger", "A database software", "A smart contract"], answer: "A distributed ledger" },
+  { question: "2. Who invented Bitcoin?", options: ["Vitalik Buterin", "Satoshi Nakamoto", "Charlie Lee", "Elon Musk"], answer: "Satoshi Nakamoto" },
+  { question: "3. What is a smart contract?", options: ["A legal document", "Self-executing code on blockchain", "A type of wallet", "A mining process"], answer: "Self-executing code on blockchain" },
+  { question: "4. Which blockchain uses Ether?", options: ["Bitcoin", "Ethereum", "Ripple", "Litecoin"], answer: "Ethereum" },
+  { question: "5. What is mining in blockchain?", options: ["Creating new blocks and validating transactions", "Sending tokens", "Buying crypto", "Developing apps"], answer: "Creating new blocks and validating transactions" },
+  { question: "6. What is a public blockchain?", options: ["Only accessible by selected users", "Accessible by anyone", "Private company database", "Government ledger"], answer: "Accessible by anyone" },
+  { question: "7. Which consensus algorithm does Bitcoin use?", options: ["Proof of Stake", "Proof of Work", "Delegated Proof of Stake", "Practical Byzantine Fault Tolerance"], answer: "Proof of Work" },
+  { question: "8. What is a cryptocurrency wallet?", options: ["Physical wallet", "Digital storage for crypto keys", "Bank account", "Smart contract"], answer: "Digital storage for crypto keys" },
+  { question: "9. Which is a famous stablecoin?", options: ["Ethereum", "Tether (USDT)", "Litecoin", "Dogecoin"], answer: "Tether (USDT)" },
+  { question: "10. What does decentralization mean in blockchain?", options: ["Central authority controls it", "Distributed control across network", "Only one person can manage it", "Regulated by government"], answer: "Distributed control across network" }
+];
+
+// Render quiz questions
+const quizDiv = document.getElementById('quiz');
+let score = 0;
+quizData.forEach((q, i) => {
+  const card = document.createElement('div');
+  card.classList.add('question-card');
+  let html = `<div class="question">${q.question}</div><div class="options">`;
+  q.options.forEach(option => {
+    html += `<button onclick="selectOption(this, '${q.answer}')">${option}</button>`;
+  });
+  html += `</div>`;
+  card.innerHTML = html;
+  quizDiv.appendChild(card);
+});
+
+function selectOption(button, correctAnswer) {
+  const options = button.parentElement.querySelectorAll('button');
+  options.forEach(btn => {
+    btn.disabled = true;
+    if(btn.textContent === correctAnswer) btn.classList.add('correct');
+  });
+
+  if(button.textContent === correctAnswer) {
+    button.classList.add('correct');
+    score++;
+  } else {
+    button.classList.add('incorrect');
+  }
+
+  document.getElementById('score').textContent = `Score: ${score} / ${quizData.length}`;
+}
+</script>
+
+</body>
+</html>
